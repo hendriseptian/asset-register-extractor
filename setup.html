@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Guided first-time setup for your own MECHASSET installation.">
+  <title>MECHASSET Setup Wizard</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="assets/mechasset-logo.svg">
+  <script src="assets/js/theme.js" defer></script>
+  <style>
+    .wizard-shell{width:min(920px,100%);margin:0 auto;padding:30px 18px 60px}
+    .wizard-head{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+    .wizard-head img{width:54px;height:54px}
+    .wizard-progress{height:8px;background:#e7edf3;border-radius:20px;overflow:hidden;margin:18px 0 26px}
+    .wizard-progress span{display:block;height:100%;width:0;background:#2764a5;transition:width .2s}
+    .wizard-step{display:none}.wizard-step.active{display:block}
+    .wizard-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:18px}
+    .wizard-card h2{margin-bottom:8px}
+    .wizard-number{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#eaf2fb;color:#2764a5;font-weight:700;margin-right:8px}
+    .wizard-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px}
+    .wizard-actions .btn{min-width:130px}
+    .secret-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:12px;margin:10px 0}
+    .secret-row code{font-size:12px;overflow-wrap:anywhere}
+    .wizard-callout{border-left:4px solid #b7791f;background:#fff8e8;padding:13px 15px;border-radius:7px;margin:15px 0;color:#694b16}
+    .wizard-success{border-left:4px solid #16845b;background:#eaf7f0;padding:13px 15px;border-radius:7px;margin:15px 0;color:#145c40}
+    .wizard-check{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-weight:500}
+    .wizard-check input{margin-top:3px}
+    .wizard-muted{color:var(--muted);font-size:12px}
+    @media(max-width:600px){.wizard-card{padding:17px}.secret-row{grid-template-columns:1fr}.wizard-head{align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <main class="wizard-shell">
+    <header class="wizard-head">
+      <img src="assets/mechasset-logo.svg" alt="MECHASSET">
+      <div>
+        <p class="eyebrow">MECHANICAL ASSET MANAGEMENT</p>
+        <h1>First-Time Setup Wizard</h1>
+        <p class="muted">Set up your own GitHub, Cloudflare, D1 and Gemini connection.</p>
+      </div>
+    </header>
+
+    <div class="wizard-progress" aria-label="Setup progress"><span id="progress-bar"></span></div>
+    <p class="wizard-muted" id="step-indicator">Step 1 of 5</p>
+
+    <section class="wizard-step active" data-step="0">
+      <div class="wizard-card">
+        <h2><span class="wizard-number">1</span>Prepare your Fork</h2>
+        <p>MECHASSET must be forked into your own GitHub account. Your Fork will contain your frontend and the installer workflow.</p>
+        <ol class="plain-list">
+          <li>Sign in to GitHub.</li>
+          <li>Open the source repository and select <b>Fork</b>.</li>
+          <li>Keep the repository name <code>asset-register-extractor</code> if possible.</li>
+          <li>In your Fork, open <b>Actions</b> and enable workflows if GitHub asks.</li>
+        </ol>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/hendriseptian/asset-register-extractor" target="_blank" rel="noopener">Open source repository</a>
+          <a class="btn secondary" href="https://github.com/new" target="_blank" rel="noopener">Open GitHub</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wizard-step" data-step="1">
+      <div class="wizard-card">
+        <h2><span class="wizard-number">2</span>Create Cloudflare credentials</h2>
+        <p>Create an API Token in the Cloudflare account where your Worker and D1 database should live.</p>
+        <ol class="plain-list">
+          <li>Open Cloudflare API Tokens and choose <b>Create Custom Token</b>.</li>
+          <li>Grant <b>Account / D1 / Edit</b>.</li>
+          <li>Grant <b>Account / Workers Scripts / Edit</b>.</li>
+          <li>Grant <b>Account / Account Settings / Read</b> to retrieve the Workers subdomain.</li>
+          <li>Limit Account Resources to your own Cloudflare account and create the token.</li>
+          <li>Copy the token and keep it private. It is added directly to GitHub in the next step.</li>
+        </ol>
+        <div class="actions"><a class="btn primary" href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener">Create Cloudflare API Token</a><a class="btn secondary" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Open Cloudflare</a></div>
+        <div class="wizard-callout"><b>Security:</b> This page never asks for or stores your Cloudflare API Token. Do not paste it into this wizard, a chat, or source code.</div>
+      </div>
+    </section>
+
+    <section class="wizard-step" data-step="2">
+      <div class="wizard-card">
+        <h2><span class="wizard-number">3</span>Create Gemini API Key</h2>
+        <p>Create a Gemini API key for your own installation. The installer will save it as a Cloudflare Worker secret; it must never be placed in frontend JavaScript.</p>
+        <div class="actions"><a class="btn primary" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Create Gemini API Key</a></div>
+        <div class="wizard-callout"><b>Security:</b> Do not paste the Gemini key into this page. Keep it private until you add it to GitHub Actions Secrets.</div>
+      </div>
+    </section>
+
+    <section class="wizard-step" data-step="3">
+      <div class="wizard-card">
+        <h2><span class="wizard-number">4</span>Add three GitHub Actions Secrets</h2>
+        <p>Open Settings → Secrets and variables → Actions in your Fork. Create each repository secret separately. The values are encrypted by GitHub and are not committed to your repository.</p>
+        <div class="secret-row"><div><b>Secret name</b><br><code>CLOUDFLARE_API_TOKEN</code><br><span class="wizard-muted">Value: your Cloudflare API Token</span></div><button class="btn secondary copy-secret" data-copy="CLOUDFLARE_API_TOKEN">Copy name</button></div>
+        <div class="secret-row"><div><b>Secret name</b><br><code>CLOUDFLARE_ACCOUNT_ID</code><br><span class="wizard-muted">Value: Account ID from Cloudflare dashboard (not D1 UUID)</span></div><button class="btn secondary copy-secret" data-copy="CLOUDFLARE_ACCOUNT_ID">Copy name</button></div>
+        <div class="secret-row"><div><b>Secret name</b><br><code>GEMINI_API_KEY</code><br><span class="wizard-muted">Value: your Gemini API Key</span></div><button class="btn secondary copy-secret" data-copy="GEMINI_API_KEY">Copy name</button></div>
+        <label for="repo-owner">Your GitHub username (for opening your Fork settings)</label>
+        <input id="repo-owner" type="text" autocomplete="username" placeholder="your-github-username">
+        <div class="actions"><a id="open-secrets" class="btn primary" href="https://github.com/settings" target="_blank" rel="noopener">Open repository Secrets</a></div>
+        <p class="wizard-muted">The username is used only to build the GitHub settings link in this browser. It is not sent to MECHASSET.</p>
+        <div class="wizard-callout"><b>Important:</b> GitHub does not copy Actions Secrets when someone forks a repository. Every Fork owner must add their own three secrets once. A public GitHub Pages page cannot safely write repository secrets without GitHub authorization.</div>
+      </div>
+    </section>
+
+    <section class="wizard-step" data-step="4">
+      <div class="wizard-card">
+        <h2><span class="wizard-number">5</span>Run automatic Cloudflare setup</h2>
+        <p>After all three secrets have been saved, start the installer in your Fork.</p>
+        <ol class="plain-list">
+          <li>Open Actions → <b>MECHASSET - Automatic Cloudflare Setup</b>.</li>
+          <li>Click <b>Run workflow</b> on branch <code>main</code>.</li>
+          <li>Use database name <code>mechasset-db</code>, or your preferred name.</li>
+          <li>Leave Worker name blank to use the default name based on your GitHub username.</li>
+          <li>Wait for D1 setup, migrations, Gemini secret setup, and Worker deployment to finish.</li>
+        </ol>
+        <div class="actions"><a id="open-workflow" class="btn primary" href="https://github.com/hendriseptian/asset-register-extractor/actions" target="_blank" rel="noopener">Open my Fork Actions</a></div>
+        <div class="wizard-success"><b>After success:</b> copy the Worker URL from the workflow log, open the MECHASSET site, and enter the URL in Workspace Connection URL.</div>
+        <div class="wizard-callout"><b>Do not enable Cloudflare Workers Builds for this Worker.</b> Use the GitHub Actions installer so each Fork gets a temporary Wrangler configuration with its own D1 UUID.</div>
+        <label class="wizard-check"><input type="checkbox" id="finished-check"> I have added all three secrets and understand that the workflow must finish successfully before using MECHASSET.</label>
+      </div>
+    </section>
+
+    <div class="wizard-actions">
+      <button id="back-step" class="btn secondary" type="button" disabled>Back</button>
+      <button id="next-step" class="btn primary" type="button">Continue</button>
+    </div>
+    <p class="footer-note">MECHASSET Setup Wizard · Credentials remain under your control.</p>
+  </main>
+  <script src="assets/js/setup-wizard.js"></script>
+</body>
+</html>
