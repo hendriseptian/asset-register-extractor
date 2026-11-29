@@ -27,6 +27,20 @@
     .wizard-check{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-weight:500}
     .wizard-check input{margin-top:3px}
     .wizard-muted{color:var(--muted);font-size:12px}
+    /* Keep wizard cards readable in both persisted theme modes. */
+    html[data-theme="dark"] .wizard-card{background:#182a3b;border-color:#34495d;color:#e6edf4}
+    html[data-theme="dark"] .wizard-card h2{color:#edf5fb}
+    html[data-theme="dark"] .wizard-card p,
+    html[data-theme="dark"] .wizard-card li,
+    html[data-theme="dark"] .wizard-card label{color:#d0dce7}
+    html[data-theme="dark"] .wizard-card .plain-list{color:#c4d2de}
+    html[data-theme="dark"] .wizard-card code{color:#e7f1fa;background:#26394c;padding:2px 4px;border-radius:4px}
+    html[data-theme="dark"] .secret-row{border-color:#40566b;background:#142538}
+    html[data-theme="dark"] .wizard-muted{color:#aebfce}
+    html[data-theme="dark"] .wizard-callout{background:#443922;border-left-color:#d7a84f;color:#f4dfb4}
+    html[data-theme="dark"] .wizard-success{background:#173b32;border-left-color:#45b78b;color:#c3f0dc}
+    html[data-theme="dark"] .wizard-progress{background:#34485b}
+    html[data-theme="dark"] .wizard-progress span{background:#69b5e6}
     @media(max-width:600px){.wizard-card{padding:17px}.secret-row{grid-template-columns:1fr}.wizard-head{align-items:flex-start}}
   </style>
 </head>
