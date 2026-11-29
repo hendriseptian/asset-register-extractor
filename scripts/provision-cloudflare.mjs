@@ -63,7 +63,7 @@ function runWrangler(args, input) {
 
 console.log("MECHASSET automatic Cloudflare provisioning");
 console.log("Checking Cloudflare API token...");
-const tokenCheck = await cloudflare("/user/tokens/verify");
+const tokenCheck = await cloudflare(`/accounts/${accountId}/tokens/verify`);
 if (tokenCheck.result?.status !== "active") {
   throw new Error("Cloudflare API token is not active. Create a new API Token and update CLOUDFLARE_API_TOKEN in GitHub Actions Secrets.");
 }
