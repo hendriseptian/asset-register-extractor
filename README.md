@@ -28,6 +28,10 @@ The current workbook is `assets/templates/asset-register-template.xlsx` (latest 
 
 The exporter loads the actual `.xlsx` template and writes data rows into it. It does not recreate the workbook, so the original merged header cells, column widths, header text, and formatting remain in place.
 
+## First-time installation
+
+New users can open the interactive [MECHASSET Setup Wizard](setup.html) for step-by-step instructions covering Fork, Cloudflare credentials, Gemini API Key, GitHub Actions Secrets, and automatic Worker deployment. The wizard is a browser-side guide; it does not collect or store API keys. GitHub requires each Fork owner to add their own repository secrets.
+
 ## Workflow
 
 1. Open the site and save the Cloudflare Worker URL under **Settings / Worker URL**.
