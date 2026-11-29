@@ -78,17 +78,17 @@
     <section class="wizard-step" data-step="1">
       <div class="wizard-card">
         <h2><span class="wizard-number">2</span>Create Cloudflare credentials</h2>
-        <p>Create an API Token in the Cloudflare account where your Worker and D1 database should live.</p>
+        <p>Create an Account API Token in Manage Account → API Tokens for the Cloudflare account where your Worker and D1 database should live.</p>
         <ol class="plain-list">
-          <li>Open Cloudflare API Tokens and choose <b>Create Custom Token</b>.</li>
+          <li>Open Cloudflare Dashboard → select your account → Manage Account → API Tokens → <b>Create Token</b> → <b>Create Custom Token</b>.</li>
           <li>Grant <b>Account / D1 / Edit</b>.</li>
           <li>Grant <b>Account / Workers Scripts / Edit</b>.</li>
           <li>Grant <b>Account / Account Settings / Read</b> to retrieve the Workers subdomain.</li>
           <li>Limit Account Resources to your own Cloudflare account and create the token.</li>
-          <li>Copy the token and keep it private. It is added directly to GitHub in the next step.</li>
+          <li>Copy the Account API Token and keep it private. It is added directly to GitHub in the next step.</li>
         </ol>
-        <div class="actions"><a class="btn primary" href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener">Create Cloudflare API Token</a><a class="btn secondary" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Open Cloudflare</a></div>
-        <div class="wizard-callout"><b>Security:</b> This page never asks for or stores your Cloudflare API Token. Do not paste it into this wizard, a chat, or source code.</div>
+        <div class="actions"><a class="btn primary" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Open Cloudflare to create Account API Token</a><a class="btn secondary" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Open Cloudflare</a></div>
+        <div class="wizard-callout"><b>Important:</b> Use an <b>Account API Token</b> created under Manage Account → API Tokens, not a User API Token. The installer verifies Account API Tokens using the account-scoped verification endpoint. This wizard never collects or stores the token.</div>
       </div>
     </section>
 
@@ -105,14 +105,14 @@
       <div class="wizard-card">
         <h2><span class="wizard-number">4</span>Add three GitHub Actions Secrets</h2>
         <p>Open Settings → Secrets and variables → Actions in your Fork. Create each repository secret separately. The values are encrypted by GitHub and are not committed to your repository.</p>
-        <div class="secret-row"><div><b>Secret name</b><br><code>CLOUDFLARE_API_TOKEN</code><br><span class="wizard-muted">Value: your Cloudflare API Token</span></div><button class="btn secondary copy-secret" data-copy="CLOUDFLARE_API_TOKEN">Copy name</button></div>
+        <div class="secret-row"><div><b>Secret name</b><br><code>CLOUDFLARE_API_TOKEN</code><br><span class="wizard-muted">Value: your Cloudflare Account API Token</span></div><button class="btn secondary copy-secret" data-copy="CLOUDFLARE_API_TOKEN">Copy name</button></div>
         <div class="secret-row"><div><b>Secret name</b><br><code>CLOUDFLARE_ACCOUNT_ID</code><br><span class="wizard-muted">Value: Account ID from Cloudflare dashboard (not D1 UUID)</span></div><button class="btn secondary copy-secret" data-copy="CLOUDFLARE_ACCOUNT_ID">Copy name</button></div>
         <div class="secret-row"><div><b>Secret name</b><br><code>GEMINI_API_KEY</code><br><span class="wizard-muted">Value: your Gemini API Key</span></div><button class="btn secondary copy-secret" data-copy="GEMINI_API_KEY">Copy name</button></div>
         <label for="repo-owner">Your GitHub username (for opening your Fork settings)</label>
         <input id="repo-owner" type="text" autocomplete="username" placeholder="your-github-username">
         <div class="actions"><a id="open-secrets" class="btn primary" href="https://github.com/settings" target="_blank" rel="noopener">Open repository Secrets</a></div>
         <p class="wizard-muted">The username is used only to build the GitHub settings link in this browser. It is not sent to MECHASSET.</p>
-        <div class="wizard-callout"><b>Important:</b> GitHub does not copy Actions Secrets when someone forks a repository. Every Fork owner must add their own three secrets once. A public GitHub Pages page cannot safely write repository secrets without GitHub authorization.</div>
+        <div class="wizard-callout"><b>Important:</b> GitHub does not copy Actions Secrets when someone forks a repository. Every Fork owner must add their own three secrets once. A public GitHub Pages page cannot safely write repository secrets without GitHub authorization.</div><div class="wizard-callout"><b>OAuth availability:</b> Cloudflare public OAuth requires a verified publisher domain. Until MECHASSET has a domain with DNS control, use this secure Account API Token + GitHub Actions installer. The D1, migration, Worker and Gemini setup remains automatic after the secrets are added.</div>
       </div>
     </section>
 
