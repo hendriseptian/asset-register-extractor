@@ -1,5 +1,7 @@
 # MECHASSET — Fork & Automatic Setup Guide
 
+New users can also follow the interactive [MECHASSET Setup Wizard](setup.html) after opening their GitHub Pages site.
+
 Panduan ini menyiapkan instalasi MECHASSET yang terpisah untuk setiap pengguna. Repository, GitHub Pages, Cloudflare Worker, D1 Database, dan Gemini API Key akan menjadi milik akun masing-masing.
 
 > **Penting:** jangan menggunakan Database ID atau Gemini API Key milik pemilik repository. Installer membuat/menggunakan database di akun Cloudflare Anda sendiri.
