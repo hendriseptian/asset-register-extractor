@@ -25,20 +25,21 @@ Siapkan:
 
 Fork adalah salinan repository di akun Anda. Perubahan di Fork tidak langsung mengubah repository sumber.
 
-## 3. Buat Cloudflare API Token
+## 3. Buat Cloudflare Account API Token
 
-Token ini memberi GitHub Actions izin membuat D1 dan deploy Worker di akun Cloudflare Anda.
+Token ini memberi GitHub Actions izin membuat D1 dan deploy Worker di akun Cloudflare Anda. Gunakan **Account API Token**, bukan User API Token.
 
-1. Login ke https://dash.cloudflare.com/profile/api-tokens
-2. Pilih **Create Token**.
-3. Pilih **Create Custom Token**.
+1. Login ke https://dash.cloudflare.com/.
+2. Pilih akun Cloudflare yang akan digunakan.
+3. Buka **Manage Account → API Tokens**.
+4. Pilih **Create Token**, lalu **Create Custom Token**.
 4. Beri nama, misalnya `MECHASSET GitHub Actions`.
 5. Tambahkan permission berikut:
    - **Account — D1 — Edit**
    - **Account — Workers Scripts — Edit**
    - **Account — Account Settings — Read** (untuk membaca subdomain Worker saat menampilkan URL).
 6. Pada **Account Resources**, batasi token ke akun Cloudflare Anda saja.
-7. Buat token, lalu salin token yang ditampilkan. Token biasanya hanya ditampilkan sekali.
+7. Buat token, lalu salin token yang ditampilkan. Token biasanya hanya ditampilkan sekali. Simpan dengan aman dan jangan kirim melalui chat atau screenshot.
 
 Jangan membagikan token ini dan jangan menaruhnya di source code.
 
@@ -69,7 +70,7 @@ Buka Fork Anda di GitHub:
 
 | Secret name | Isi |
 |---|---|
-| `CLOUDFLARE_API_TOKEN` | API Token dari langkah 3 |
+| `CLOUDFLARE_API_TOKEN` | Account API Token dari langkah 3 |
 | `CLOUDFLARE_ACCOUNT_ID` | Account ID dari langkah 4 |
 | `GEMINI_API_KEY` | Gemini API Key dari langkah 5 |
 
@@ -140,7 +141,7 @@ Jangan menyalin `worker/wrangler.toml` dari repository sumber ke konfigurasi ins
 Pastikan GitHub Actions diaktifkan untuk Fork dan file `.github/workflows/setup-cloudflare.yml` ada di branch default repository.
 
 ### Cloudflare API 401 atau 403
-Token salah/kedaluwarsa atau permission tidak cukup. Buat token baru dengan permission D1 Edit, Workers Scripts Edit, dan Account Settings Read pada akun yang benar. Perbarui secret `CLOUDFLARE_API_TOKEN`.
+Pastikan Anda membuat **Account API Token** di **Manage Account → API Tokens**, bukan User API Token di My Profile. Installer memverifikasi Account API Token melalui endpoint akun `/accounts/{account_id}/tokens/verify`. Periksa kembali bahwa token masih aktif, dibuat untuk akun yang sama dengan `CLOUDFLARE_ACCOUNT_ID`, dan memiliki permission D1 Edit, Workers Scripts Edit, serta Account Settings Read. Jika perlu, buat token baru dan perbarui secret `CLOUDFLARE_API_TOKEN`.
 
 ### Worker name already exists
 Pilih nama Worker lain yang unik pada input **worker_name**, lalu jalankan ulang workflow.
@@ -167,6 +168,10 @@ Pastikan Pages dan Worker sama-sama berhasil deploy, URL Worker benar, dan URL m
 | D1 Database | Akun Cloudflare pengguna |
 | Gemini API Key | Akun Google pengguna |
 | Worker URL | Deployment Cloudflare pengguna |
+
+## Catatan OAuth Cloudflare
+
+MECHASSET menargetkan koneksi Cloudflare menggunakan OAuth agar pengguna tidak perlu membuat API Token secara manual. Namun, Cloudflare mensyaratkan OAuth client yang digunakan publik untuk memiliki domain penerbit yang sudah diverifikasi melalui DNS TXT. GitHub Pages pada domain `github.io` tidak memberi pemilik Fork kendali DNS atas domain tersebut. Karena itu, selama MECHASSET belum memiliki domain sendiri yang dapat diverifikasi, jalur instalasi yang didukung adalah Account API Token + GitHub Actions. Setelah domain penerbit tersedia dan OAuth client disetujui menjadi Public, OAuth dapat ditambahkan sebagai metode koneksi alternatif tanpa mengubah workflow PSV, BVV, dan PV.
 
 ## Catatan keamanan dan engineering
 
