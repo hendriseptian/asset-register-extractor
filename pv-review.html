@@ -164,7 +164,6 @@ function normalizeMaterialFields(rec){
  if(/carbon\s*steel|\bCS\b|\bSA\s*[-–]?\s*(?:516|283)\b/i.test(combined))type='Carbon Steel (CS)';
  if(!detail&&gradeMatch)detail=gradeMatch[1].replace(/\s+/g,' ').replace(/^SA\s*[-–]?\s*/i,'SA-').replace(/\s*Grade\s*/i,' Gr.').replace(/\s*Gr\.?\s*/i,' Gr.');
   if(!detail&&legacy&&legacy!==type)detail=legacy;
- }
  return {type:type||'',detail:detail||''};
 }
 function valueFor(key,rec,eq,base,row,index){
