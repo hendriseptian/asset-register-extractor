@@ -4,7 +4,7 @@ export function buildPvDocumentPrompt(documentType, equipment, fileName) {
     'equipment_tag','equipment_name','equipment_type','manufacturer','model','serial_number',
     'year_built','date_built','year_used','owner_operator','location','design_code','design_pressure','design_temperature',
     'mawp','operating_pressure','operating_temperature','volume','diameter','length_or_height','joint_efficiency','radiography',
-    'material_type','material_detail','material_shell','material_head','corrosion_allowance','nominal_thickness','inspection_date',
+    'material_type','material_detail','material_shell','material_head','corrosion_allowance','inspection_date',
     'inspection_summary','document_reference','fluid_service'
   ];
   const schema = Object.fromEntries(fields.map((key) => [key, null]));
