@@ -167,6 +167,7 @@ function normalizeMaterialFields(rec){
  return {type:type||'',detail:detail||''};
 }
 function valueFor(key,rec,eq,base,row,index){
+  if(key==='AB')return ''; // Nominal thickness is part-specific; enter manually.
  if(key==='A')return index+1;
  if(key==='B')return eq.tag||base.equipment_tag||rec.equipment_tag||'';
  if(key==='Q')return normalizeJointEfficiency(rec).joint_efficiency;
