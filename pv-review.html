@@ -210,7 +210,7 @@ function valueFor(key,rec,eq,base,row,index){
  if(key==='T')return normalizePvMaterial(rec).type;
  if(key==='U')return normalizePvMaterial(rec).detail;
  if(key==='V')return rec.year_built??'';
- if(key==='W')return rec.date_built??'';
+ if(key==='W'){if(hasValue(rec.date_built))return rec.date_built;const builtYear=yearFromDate(rec.year_built)||String(rec.year_built??'').trim().match(/\b(?:19|20)\d{2}\b/)?.[0]||'';return builtYear?'01-Jan-'+builtYear:'';}
  if(key==='X')return rec.year_used??'';
  if(key==='Y')return rec.previous_inspection??rec.previous_inspection_year??'';
  if(key==='Z')return rec.last_inspection??rec.last_inspection_year??'';
