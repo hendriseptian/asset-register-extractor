@@ -154,6 +154,20 @@ const subHeaders={J:'Value',K:'Unit',L:'Value',M:'Unit',N:'Value',O:'Unit',T:'Ty
 const columnLetters=cols.map(x=>x[0]);
 function readEdits(){try{return JSON.parse(localStorage.getItem('mechasset_pv_review_edits_v1')||'{}')}catch{return {}}}
 function applyEdits(recordId,record){const edits=readEdits()[String(recordId||'')]||{};return {...record,...edits}}
+function normalizeMaterialFields(rec){
+ const rawType=String(rec.material_type??rec.material??'').trim();
+ const rawDetail=String(rec.material_detail??'').trim();
+ const legacy=String(rec.material_shell??rec.material_head??'').trim();
+ const combined=[rawType,rawDetail,legacy].filter(Boolean).join(' / ');
+ const gradeMatch=combined.match(/\b(SA\s*[-–]?\s*\d{3}\s*(?:Gr\.?|Grade)\s*[A-Z0-9.]+)\b/i);
+ let type=rawType,detail=rawDetail;
+ if(!type||!detail){
+  if(/carbon\s*steel|\bCS\b/i.test(combined))type='Carbon Steel (CS)';
+  if(!detail&&gradeMatch)detail=gradeMatch[1].replace(/\s+/g,' ').replace(/^SA\s*[-–]?\s*/i,'SA-').replace(/\s*Grade\s*/i,' Gr.').replace(/\s*Gr\.?\s*/i,' Gr.');
+  if(!detail&&legacy&&legacy!==type)detail=legacy;
+ }
+ return {type:type||'',detail:detail||''};
+}
 function valueFor(key,rec,eq,base,row,index){
  if(key==='A')return index+1;
  if(key==='B')return eq.tag||base.equipment_tag||rec.equipment_tag||'';
