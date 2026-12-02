@@ -79,6 +79,21 @@ function normalizeDimension(value,unit){
  u=aliases[u.toLowerCase()]||u;
  return {value:val,unit:u};
 }
+function normalizePvMaterial(rec){
+ const rawType=String(rec.material_type??rec.material??'').trim();
+ const rawDetail=String(rec.material_detail??'').trim();
+ const legacy=String(rec.material_shell??rec.material_head??'').trim();
+ const combined=[rawType,rawDetail,legacy].filter(Boolean).join(' / ');
+ const specPattern=/SA\s*[-–]?\s*(?:516\s*Gr\.?\s*(?:55|60|65|70)|515\s*Gr\.?\s*(?:60|65|70)|285\s*Gr\.?\s*C|283\s*Gr\.?\s*C|106\s*Gr\.?\s*(?:B|C)|105|234\s*WPB|350\s*LF2|240\s*Type\s*(?:304L?|304H|316L?|316H|321|347|904L|2205|2507))/i;
+ const specMatch=combined.match(specPattern);
+ let type=rawType,detail=rawDetail;
+ if(/stainless\s*steel|\bSS\b/i.test(combined))type='Stainless Steel (SS)';
+ else if(/carbon\s*steel|\bCS\b/i.test(combined))type='Carbon Steel (CS)';
+ else if(specMatch)type=/SA\s*[-–]?\s*240\b/i.test(specMatch[0])?'Stainless Steel (SS)':'Carbon Steel (CS)';
+ if(!detail&&specMatch)detail=specMatch[0].replace(/\s+/g,' ').replace(/^SA\s*[-–]?\s*/i,'SA-').replace(/\s*Gr\.?\s*/i,' Gr.').replace(/\s*Type\s*/i,' Type ');
+ if(!detail&&legacy&&legacy!==type)detail=legacy;
+ return {type:type||'',detail:detail||''};
+}
 function normalizeExportDimensions(record){
  const r={...record};
  for(const [valueKey,unitKey,fallbackKeys] of [
@@ -177,7 +192,7 @@ function exportWorkbook(){
    const dimensions=normalizeExportDimensions(r);
    for(const key of ['diameter_value','diameter_unit','length_or_height','length_unit','height_wide','height_wide_unit'])if(dimensions[key]!==undefined)r[key]=dimensions[key];
    const jointRadiography=normalizeJointRadiography(r);
-   matrix.push([index===0?equipmentNo:'',index===0?(g.tag||v('equipment_tag')):'',v('component'),v('equipment_name',g.e.equipment_name),v('owner_operator',g.e.owner_operator),v('location',g.e.location),v('equipment_type'),canonicalSerial,v('manufacturer'),v('diameter_value',v('diameter')),v('diameter_unit'),v('length_or_height',v('length')),v('length_unit'),v('height_wide',v('height_width')),v('height_wide_unit',v('height_unit')),v('corrosion_allowance'),jointRadiography.joint_efficiency,jointRadiography.radiography,v('design_code'),v('material_type',v('material')),v('material_detail',v('material_shell',v('material_head'))),v('year_built'),v('date_built'),v('year_used'),v('previous_inspection'),v('last_inspection'),v('inspection_date'),'',v('previous_thickness'),v('actual_thickness',v('thickness_reading')),v('design_pressure'),v('mawp'),v('hydrotest_pressure'),v('operating_pressure'),v('design_temperature'),v('operating_temperature'),v('fluid_service'),JSON.stringify(row.record?._all_source_records||[])]);
+   matrix.push([index===0?equipmentNo:'',index===0?(g.tag||v('equipment_tag')):'',v('component'),v('equipment_name',g.e.equipment_name),v('owner_operator',g.e.owner_operator),v('location',g.e.location),v('equipment_type'),canonicalSerial,v('manufacturer'),v('diameter_value',v('diameter')),v('diameter_unit'),v('length_or_height',v('length')),v('length_unit'),v('height_wide',v('height_width')),v('height_wide_unit',v('height_unit')),v('corrosion_allowance'),jointRadiography.joint_efficiency,jointRadiography.radiography,v('design_code'),normalizePvMaterial(r).type,normalizePvMaterial(r).detail,v('year_built'),v('date_built'),v('year_used'),v('previous_inspection'),v('last_inspection'),v('inspection_date'),'',v('previous_thickness'),v('actual_thickness',v('thickness_reading')),v('design_pressure'),v('mawp'),v('hydrotest_pressure'),v('operating_pressure'),v('design_temperature'),v('operating_temperature'),v('fluid_service'),JSON.stringify(row.record?._all_source_records||[])]);
    rowNum++;
   }
   if(display.length>1)for(const col of [0,1])merges.push({s:{r:first-1,c:col},e:{r:rowNum-2,c:col}});
