@@ -86,16 +86,16 @@ function normalizePvMaterial(rec){
  const combined=[rawType,rawDetail,legacy].filter(Boolean).join(' / ');
  const source=combined.replace(/[–—]/g,'-');
  const csRules=[
-  [/\\bSA\\s*-?\\s*516\\s*(?:(?:Gr\\.?|Grade)\\s*)?(55|60|65|70)\\b/i,m=>'SA-516 Gr.'+m[1]],
-  [/\\bSA\\s*-?\\s*515\\s*(?:(?:Gr\\.?|Grade)\\s*)?(60|65|70)\\b/i,m=>'SA-515 Gr.'+m[1]],
-  [/\\bSA\\s*-?\\s*285\\s*(?:(?:Gr\\.?|Grade)\\s*)?C\\b/i,()=> 'SA-285 Gr.C'],
-  [/\\bSA\\s*-?\\s*283\\s*(?:(?:Gr\\.?|Grade)\\s*)?C\\b/i,()=> 'SA-283 Gr.C'],
-  [/\\bSA\\s*-?\\s*106\\s*(?:(?:Gr\\.?|Grade)\\s*)?(B|C)\\b/i,m=>'SA-106 Gr.'+m[1].toUpperCase()],
-  [/\\bSA\\s*-?\\s*105\\b/i,()=> 'SA-105'],
-  [/\\bSA\\s*-?\\s*234\\s*WPB\\b/i,()=> 'SA-234 WPB'],
-  [/\\bSA\\s*-?\\s*350\\s*LF2\\b/i,()=> 'SA-350 LF2']
+  [/\bSA\s*-?\s*516\s*(?:(?:Gr\.?|Grade)\s*)?(55|60|65|70)\b/i,m=>'SA-516 Gr.'+m[1]],
+  [/\bSA\s*-?\s*515\s*(?:(?:Gr\.?|Grade)\s*)?(60|65|70)\b/i,m=>'SA-515 Gr.'+m[1]],
+  [/\bSA\s*-?\s*285\s*(?:(?:Gr\.?|Grade)\s*)?C\b/i,()=> 'SA-285 Gr.C'],
+  [/\bSA\s*-?\s*283\s*(?:(?:Gr\.?|Grade)\s*)?C\b/i,()=> 'SA-283 Gr.C'],
+  [/\bSA\s*-?\s*106\s*(?:(?:Gr\.?|Grade)\s*)?(B|C)\b/i,m=>'SA-106 Gr.'+m[1].toUpperCase()],
+  [/\bSA\s*-?\s*105\b/i,()=> 'SA-105'],
+  [/\bSA\s*-?\s*234\s*WPB\b/i,()=> 'SA-234 WPB'],
+  [/\bSA\s*-?\s*350\s*LF2\b/i,()=> 'SA-350 LF2']
  ];
- const ssRules=[/\\bSA\\s*-?\\s*240\\s*(?:Type\\s*)?(304L?|304H|316L?|316H|321|347|904L|2205|2507)\\b/i];
+ const ssRules=[/\bSA\s*-?\s*240\s*(?:Type\s*)?(304L?|304H|316L?|316H|321|347|904L|2205|2507)\b/i];
  let type=rawType,detail=rawDetail,canonical='';
  for(const [re,format] of csRules){const m=source.match(re);if(m){canonical=format(m);break;}}
  if(!canonical){const m=source.match(ssRules[0]);if(m)canonical='SA-240 Type '+m[1].toUpperCase();}
@@ -103,8 +103,8 @@ function normalizePvMaterial(rec){
   detail=canonical;
   type=canonical.startsWith('SA-240')?'Stainless Steel (SS)':'Carbon Steel (CS)';
  }else{
-  if(/stainless\\s*steel|\\bSS\\b/i.test(source))type='Stainless Steel (SS)';
-  else if(/carbon\\s*steel|\\bCS\\b/i.test(source))type='Carbon Steel (CS)';
+  if(/stainless\s*steel|\bSS\b/i.test(source))type='Stainless Steel (SS)';
+  else if(/carbon\s*steel|\bCS\b/i.test(source))type='Carbon Steel (CS)';
   if(!detail&&legacy&&legacy!==type)detail=legacy;
  }
  return {type:type||'',detail:detail||''};
