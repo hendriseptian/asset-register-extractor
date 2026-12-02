@@ -4,7 +4,7 @@ export function buildPvDocumentPrompt(documentType, equipment, fileName) {
     'equipment_tag','equipment_name','equipment_type','manufacturer','model','serial_number',
     'year_built','date_built','year_used','owner_operator','location','design_code','design_pressure','design_temperature',
     'mawp','operating_pressure','operating_temperature','volume','diameter','length_or_height','joint_efficiency','radiography',
-    'material_shell','material_head','corrosion_allowance','nominal_thickness','inspection_date',
+    'material_type','material_detail','material_shell','material_head','corrosion_allowance','nominal_thickness','inspection_date',
     'inspection_summary','document_reference','fluid_service'
   ];
   const schema = Object.fromEntries(fields.map((key) => [key, null]));
@@ -36,6 +36,6 @@ export function buildPvDocumentPrompt(documentType, equipment, fileName) {
     '11. If multiple pages describe the same equipment, consolidate facts into one record and retain all relevant page references in _source_location.',
     '12. Do not silently resolve conflicting values. Prefer null for the conflicting field and describe the conflict in _source_location.',
     '13. Extract Year Built, Date Built, and Year Used as separate fields when the source provides them. year_built is the build year only; year_used is the commissioning/first-used year only. Never concatenate them into one value such as 1996/1996. If only a four-digit build year is printed, return that year in year_built and leave date_built null; the application will format Date Built as 01/01/YYYY as a register convention.',
-    '14. Extract fluid_service from the field labelled Service, Fluid Service, Fluid, or Service Type. Preserve the client wording as printed. In particular, if the document says Service: Gas, return fluid_service="Gas"; if it says Service: Fluida, return fluid_service="Fluida". Do not leave fluid_service null when one of these labels and values is visible. Do not infer Gas or Fluida from process descriptions if the service field is absent.'
+    '14. Material must be separated into two register fields. material_type is the material family (for example, Carbon Steel (CS)); material_detail is the exact specification/grade (for example, SA-516 Gr.70, SA-516 Gr.60, or SA-283 Gr. C). If the source presents a combined value such as Carbon Steel / SA-516 Gr.70, split it into material_type="Carbon Steel (CS)" and material_detail="SA-516 Gr.70". Do not put the grade in material_type. Preserve other material families/specifications as stated; use null if unsupported.\n15. Extract fluid_service from the field labelled Service, Fluid Service, Fluid, or Service Type. Preserve the client wording as printed. In particular, if the document says Service: Gas, return fluid_service="Gas"; if it says Service: Fluida, return fluid_service="Fluida". Do not leave fluid_service null when one of these labels and values is visible. Do not infer Gas or Fluida from process descriptions if the service field is absent.'
   ].join('\n');
 }
