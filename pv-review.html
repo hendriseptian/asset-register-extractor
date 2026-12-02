@@ -176,8 +176,8 @@ function valueFor(key,rec,eq,base,row,index){
  if(key==='Q')return normalizeJointEfficiency(rec).joint_efficiency;
  if(key==='R')return normalizeJointEfficiency(rec).radiography;
  if(key==='S')return rec.design_code??'';
- if(key==='T')return rec.material_type??rec.material??'';
- if(key==='U')return rec.material_detail??rec.material_shell??rec.material_head??'';
+ if(key==='T')return normalizeMaterialFields(rec).type;
+ if(key==='U')return normalizeMaterialFields(rec).detail;
  if(key==='V')return rec.year_built??'';
  if(key==='W')return rec.date_built??'';
  if(key==='X')return rec.year_used??'';
