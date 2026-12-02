@@ -154,16 +154,19 @@ const subHeaders={J:'Value',K:'Unit',L:'Value',M:'Unit',N:'Value',O:'Unit',T:'Ty
 const columnLetters=cols.map(x=>x[0]);
 function readEdits(){try{return JSON.parse(localStorage.getItem('mechasset_pv_review_edits_v1')||'{}')}catch{return {}}}
 function applyEdits(recordId,record){const edits=readEdits()[String(recordId||'')]||{};return {...record,...edits}}
-function normalizeMaterialFields(rec){
+function normalizePvMaterial(rec){
  const rawType=String(rec.material_type??rec.material??'').trim();
  const rawDetail=String(rec.material_detail??'').trim();
  const legacy=String(rec.material_shell??rec.material_head??'').trim();
  const combined=[rawType,rawDetail,legacy].filter(Boolean).join(' / ');
- const gradeMatch=combined.match(/\b(SA\s*[-–]?\s*\d{3}\s*(?:Gr\.?|Grade)\s*[A-Z0-9.]+)\b/i);
+ const specPattern=/SA\s*[-–]?\s*(?:516\s*Gr\.?\s*(?:55|60|65|70)|515\s*Gr\.?\s*(?:60|65|70)|285\s*Gr\.?\s*C|283\s*Gr\.?\s*C|106\s*Gr\.?\s*(?:B|C)|105|234\s*WPB|350\s*LF2|240\s*Type\s*(?:304L?|304H|316L?|316H|321|347|904L|2205|2507))/i;
+ const specMatch=combined.match(specPattern);
  let type=rawType,detail=rawDetail;
- if(/carbon\s*steel|\bCS\b|\bSA\s*[-–]?\s*(?:516|283)\b/i.test(combined))type='Carbon Steel (CS)';
- if(!detail&&gradeMatch)detail=gradeMatch[1].replace(/\s+/g,' ').replace(/^SA\s*[-–]?\s*/i,'SA-').replace(/\s*Grade\s*/i,' Gr.').replace(/\s*Gr\.?\s*/i,' Gr.');
-  if(!detail&&legacy&&legacy!==type)detail=legacy;
+ if(/stainless\s*steel|\bSS\b/i.test(combined))type='Stainless Steel (SS)';
+ else if(/carbon\s*steel|\bCS\b/i.test(combined))type='Carbon Steel (CS)';
+ else if(specMatch)type=/SA\s*[-–]?\s*240\b/i.test(specMatch[0])?'Stainless Steel (SS)':'Carbon Steel (CS)';
+ if(!detail&&specMatch)detail=specMatch[0].replace(/\s+/g,' ').replace(/^SA\s*[-–]?\s*/i,'SA-').replace(/\s*Gr\.?\s*/i,' Gr.').replace(/\s*Type\s*/i,' Type ');
+ if(!detail&&legacy&&legacy!==type)detail=legacy;
  return {type:type||'',detail:detail||''};
 }
 function valueFor(key,rec,eq,base,row,index){
@@ -189,8 +192,8 @@ function valueFor(key,rec,eq,base,row,index){
  if(key==='Q')return normalizeJointEfficiency(rec).joint_efficiency;
  if(key==='R')return normalizeJointEfficiency(rec).radiography;
  if(key==='S')return rec.design_code??'';
- if(key==='T')return normalizeMaterialFields(rec).type;
- if(key==='U')return normalizeMaterialFields(rec).detail;
+ if(key==='T')return normalizePvMaterial(rec).type;
+ if(key==='U')return normalizePvMaterial(rec).detail;
  if(key==='V')return rec.year_built??'';
  if(key==='W')return rec.date_built??'';
  if(key==='X')return rec.year_used??'';
